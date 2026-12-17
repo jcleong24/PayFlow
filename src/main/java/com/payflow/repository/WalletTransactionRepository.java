@@ -10,4 +10,6 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
 
     Page<WalletTransactionEntity> findBySenderWallet_IdOrReceiverWallet_Id(Long senderWalletId, Long receiverWalletId,
             Pageable pageable);
+
+    boolean existsByReference(String reference);
 }

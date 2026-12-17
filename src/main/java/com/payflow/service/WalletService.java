@@ -7,15 +7,20 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.payflow.dto.DepositRequest;
 import com.payflow.dto.RegisterUserRequest;
 import com.payflow.dto.TransactionResponse;
 import com.payflow.dto.WalletResponse;
+import com.payflow.dto.WithdrawRequest;
 import com.payflow.entity.UserEntity;
 import com.payflow.entity.WalletEntity;
+import com.payflow.entity.WalletTransactionEntity;
 import com.payflow.model.Wallet;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class WalletService { // WalletService coordinate the business use cases and transfer
@@ -112,5 +117,54 @@ public class WalletService { // WalletService coordinate the business use cases 
                 .map(transaction -> new TransactionResponse(transaction.getId(), transaction.getReference(),
                         transaction.getType(), transaction.getAmount(), transaction.getStatus(),
                         transaction.getCreatedAt()));
+    }
+
+    @Transactional
+    public void deposit(Long walletId, DepositRequest request) {
+        // 1. Find wallet
+        // 2. Deposit amount into wallet
+        // 3. Create transaction record
+        // 4. Save transaction
+
+        WalletEntity walletEntity = walletRepository.findById(walletId)
+                .orElseThrow(() -> new IllegalArgumentException("Wallet not found."));
+
+        walletEntity.deposit(request.getAmount());
+
+        WalletTransactionEntity walletTransactionEntity = new WalletTransactionEntity();
+
+        walletTransactionEntity.setReceiverWallet(walletEntity);
+        walletTransactionEntity.setAmount(request.getAmount());
+        walletTransactionEntity.setType("DEPOSIT");
+        walletTransactionEntity.setStatus("SUCCESS");
+        walletTransactionEntity.setReference(request.getReference());
+        walletTransactionEntity.setCreatedAt(LocalDateTime.now());
+
+        // Save Transaction,
+        walletTransactionRepository.save(walletTransactionEntity);
+
+    }
+
+    @Transactional
+    public void withdraw(Long walletId, WithdrawRequest request) {
+        // 1. Find wallet
+        // 2. Withdraw amount from wallet
+        // 3. Create transaction record
+        // 4. Save transaction
+
+        WalletEntity walletEntity = walletRepository.findById(walletId)
+                .orElseThrow(() -> new IllegalArgumentException("Wallet not found."));
+
+        walletEntity.withdraw(request.getAmount());
+
+        WalletTransactionEntity walletTransactionEntity = new WalletTransactionEntity();
+        walletTransactionEntity.setSenderWallet(walletEntity);
+        walletTransactionEntity.setAmount(request.getAmount());
+        walletTransactionEntity.setType("WITHDRAWAL");
+        walletTransactionEntity.setStatus("SUCCESS");
+        walletTransactionEntity.setReference(request.getReference());
+        walletTransactionEntity.setCreatedAt(LocalDateTime.now());
+
+        walletTransactionRepository.save(walletTransactionEntity);
     }
 }

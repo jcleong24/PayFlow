@@ -67,4 +67,24 @@ public class WalletEntity {
         this.user = user;
     }
 
+    public void deposit(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be positive.");
+        }
+
+        balance = balance.add(amount);
+    }
+
+    public void withdraw(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Withdrawal amount must be positive.");
+        }
+
+        if (balance.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("Insufficient funds.");
+        }
+
+        balance = balance.subtract(amount);
+    }
+
 }
