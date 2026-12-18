@@ -2,6 +2,8 @@ package com.payflow.entity;
 
 import java.math.BigDecimal;
 
+import com.payflow.exception.InsufficientFundsException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -81,7 +83,7 @@ public class WalletEntity {
         }
 
         if (balance.compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds.");
+            throw new InsufficientFundsException("Insufficient funds.");
         }
 
         balance = balance.subtract(amount);

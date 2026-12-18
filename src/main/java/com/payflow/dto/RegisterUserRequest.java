@@ -1,8 +1,18 @@
 package com.payflow.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 public class RegisterUserRequest {
+
+    @NotBlank
     private String username;
+
+    @NotBlank
+    @Email
     private String email;
+
+    @NotBlank
     private String password;
 
     public RegisterUserRequest(String username, String email, String password) {

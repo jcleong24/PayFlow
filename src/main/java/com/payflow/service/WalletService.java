@@ -15,6 +15,8 @@ import com.payflow.dto.WithdrawRequest;
 import com.payflow.entity.UserEntity;
 import com.payflow.entity.WalletEntity;
 import com.payflow.entity.WalletTransactionEntity;
+import com.payflow.exception.InsufficientFundsException;
+import com.payflow.exception.ResourceNotFoundException;
 import com.payflow.model.Wallet;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
@@ -52,7 +54,7 @@ public class WalletService { // WalletService coordinate the business use cases 
         }
 
         if (walletFrom.getBalance().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient fund.");
+            throw new InsufficientFundsException("Insufficient fund.");
         }
 
         // Prevent atomicity where walletFrom success but walletTo failed to desposit
@@ -126,8 +128,9 @@ public class WalletService { // WalletService coordinate the business use cases 
         // 3. Create transaction record
         // 4. Save transaction
 
-        WalletEntity walletEntity = walletRepository.findById(walletId)
-                .orElseThrow(() -> new IllegalArgumentException("Wallet not found."));
+        WalletEntity walletEntity;
+        walletEntity = walletRepository.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found."));
 
         walletEntity.deposit(request.getAmount());
 
@@ -153,7 +156,7 @@ public class WalletService { // WalletService coordinate the business use cases 
         // 4. Save transaction
 
         WalletEntity walletEntity = walletRepository.findById(walletId)
-                .orElseThrow(() -> new IllegalArgumentException("Wallet not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found."));
 
         walletEntity.withdraw(request.getAmount());
 

@@ -11,6 +11,8 @@ import com.payflow.dto.RegisterUserRequest;
 import com.payflow.dto.WalletResponse;
 import com.payflow.service.WalletService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -23,7 +25,7 @@ public class AuthController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
-    public WalletResponse postCreateWallet(@RequestBody RegisterUserRequest request) {
+    public WalletResponse postCreateWallet(@Valid @RequestBody RegisterUserRequest request) {
         // TODO: process POST request
 
         return walletService.registerUser(request);

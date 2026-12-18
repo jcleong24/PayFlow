@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.payflow.dto.TransferRequest;
 import com.payflow.entity.WalletEntity;
 import com.payflow.entity.WalletTransactionEntity;
+import com.payflow.exception.DuplicateReferenceException;
+import com.payflow.exception.ResourceNotFoundException;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
 
@@ -46,14 +48,14 @@ public class TransferService {
 
         // idempotency protection (check by reference)
         if (walletTransactionRepository.existsByReference(request.getReference())) {
-            throw new IllegalArgumentException("Transaction reference already exists.");
+            throw new DuplicateReferenceException("Transaction reference already exists.");
         }
 
         WalletEntity senderWallet = walletRepository.findById(senderWalletId)
-                .orElseThrow(() -> new IllegalArgumentException("Sender wallet not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Sender wallet not found."));
 
         WalletEntity receiverWallet = walletRepository.findById(request.getReceiverWalletId())
-                .orElseThrow(() -> new IllegalArgumentException("Receiver wallet not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Receiver wallet not found."));
 
         // reject transfer to same account
         if (senderWallet.getId().equals(receiverWallet.getId())) {
