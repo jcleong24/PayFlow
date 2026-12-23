@@ -76,7 +76,7 @@ public class WalletService { // WalletService coordinate the business use cases 
     public WalletResponse getWallet(Long walletId) {
 
         WalletEntity wallet = walletRepository.findById(walletId)
-                .orElseThrow(() -> new IllegalArgumentException("Wallet not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
 
         WalletResponse walletResponse = new WalletResponse(wallet.getId(), wallet.getUser().getUsername(),
                 wallet.getBalance());
